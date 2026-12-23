@@ -1,18 +1,19 @@
-# Birthday Surprise Website
+# A Little Universe for You — Cinematic Birthday Website
 
-A Streamlit birthday microsite with a photo gallery, interactive surprise, personal birthday letter, celebratory effects, and a vertical reel-style text-mosaic portrait video generator.
+A full-screen birthday experience built with Streamlit as a lightweight host for a custom HTML/CSS/Canvas/JavaScript film. It has no sidebar and starts playing automatically when the page opens.
 
-## Run locally
-```bash
-pip install -r requirements.txt
-streamlit run app.py
-```
+## What's inside
 
-## Deploy on Streamlit Community Cloud
-1. Push `app.py`, `requirements.txt`, and the complete `assets/` folder to your GitHub repository.
-2. In Streamlit Community Cloud, select that repository and set the main file path to `app.py`.
-3. Deploy. The app installs the packages from `requirements.txt`.
-4. If photos are not committed in `assets/`, use the photo uploader on the app page. Uploaded photos are available to the gallery and reel generator for that session.
+- An automatically directed, six-scene birthday sequence (about 47 seconds).
+- Full-screen cinematic typography, a moving text wall, falling birthday words and a portrait reconstructed from a dense text mosaic.
+- Automatic cross-fade slideshow using all ten uploaded photos, plus a scrapbook-style ten-photo constellation.
+- Starfield, floating dust and hearts, confetti, film grain, scanlines, light leaks, neon sweeps, RGB/glitch flashes, parallax, Ken Burns movement, a progress timeline and a final birthday reveal.
+- Mobile-responsive layout, a replay control and an optional synthesized chime. Audio is opt-in because browsers block sound that starts without a user gesture.
 
-## Create the reel
-Choose a portrait photo, enter the repeated words and headline, set duration and frame rate, then click **Create the reel-style birthday video**. The video uses oversized opening typography, a text-mosaic portrait reveal, pink light sweeps, scanlines, horizontal glitch cuts and a closing title. Download the result as an H.264 MP4.
+## Deploy
+
+Choose this GitHub repository, branch `main`, and main file `app.py` in Streamlit Community Cloud. The deployed app reads the bundled HTML template and ten-photo archive directly from the repository. No photo upload or sidebar configuration is needed.
+
+## Personalize
+
+Edit `BIRTHDAY_NAME`, `SENDER_LINE`, and `OPENING_LINE` near the top of `app.py`.
