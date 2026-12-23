@@ -105,24 +105,26 @@ else:
     def text_mosaic(source, phrase, w=360, h=640):
         fitted = ImageOps.fit(source.convert("RGB"), (w, h), method=Image.Resampling.LANCZOS, centering=(0.5, 0.42))
         gray = np.asarray(ImageOps.autocontrast(fitted.convert("L")))
-        canvas = Image.new("RGB", (w, h), (4, 4, 8))
-        draw = ImageDraw.Draw(canvas); f = font(8)
+        canvas = Image.new("RGB", (w, h), (3, 3, 6))
+        draw = ImageDraw.Draw(canvas)
+        f = font(8)
+        chars = " .,:;i1tfLCG08@"
         tokens = [x for x in (phrase or "HAPPY BIRTHDAY").replace("•", " ").split() if x] or ["HAPPY", "BIRTHDAY"]
         cw, ch = 7, 9
         for row in range(h // ch):
             for col in range(w // cw):
                 lum = int(gray[row * ch + ch // 2, col * cw + cw // 2])
                 token = tokens[(col + row * 2) % len(tokens)]
-                letter = token[(col + row) % len(token)]
-                if lum < 45: color = (66, 58, 70)
-                elif lum < 100: color = (128, 105, 128)
-                elif lum < 160: color = (200, 170, 190)
-                elif lum < 215: color = (244, 207, 225)
-                else: color = (255, 245, 250)
-                mark = token[:2] if (row + col) % 7 == 0 else ("·" if (row + col) % 3 == 0 else letter)
+                idx = int(lum / 255 * (len(chars) - 1))
+                mark = chars[idx]
+                if (row + col) % 11 == 0:
+                    mark = token[:2]
+                brightness = max(24, min(255, int(lum * 1.12)))
+                color = (brightness, int(brightness * 0.82), int(brightness * 0.92))
                 draw.text((col * cw, row * ch), mark, font=f, fill=color)
-        return canvas.filter(ImageFilter.GaussianBlur(0.12))
-
+        # A faint photo layer keeps facial detail legible through the moving text.
+        canvas = Image.blend(canvas, fitted, 0.20)
+        return canvas.filter(ImageFilter.GaussianBlur(0.10))
     def render_frame(base, t, seconds, title):
         w, h = base.size
         frame = base.copy()
