@@ -1,4 +1,4 @@
-import os, random, tempfile
+import os, random, tempfile, zipfile
 import imageio.v2 as imageio
 import numpy as np
 import streamlit as st
@@ -7,7 +7,17 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps
 st.set_page_config(page_title="A Birthday Made of Memories", page_icon="🎂", layout="wide")
 ROOT = os.path.dirname(__file__)
 ASSET_DIR = os.path.join(ROOT, "assets")
-ASSET_PHOTOS = [os.path.join(ASSET_DIR, f) for f in sorted(os.listdir(ASSET_DIR)) if f.lower().endswith((".jpg", ".jpeg", ".png", ".webp"))] if os.path.isdir(ASSET_DIR) else []
+PACK_PATH = os.path.join(ASSET_DIR, "photo_pack.zip")
+PACK_DIR = os.path.join(tempfile.gettempdir(), "birthday_surprise_photo_cache")
+if os.path.isfile(PACK_PATH):
+    os.makedirs(PACK_DIR, exist_ok=True)
+    try:
+        with zipfile.ZipFile(PACK_PATH) as pack:
+            pack.extractall(PACK_DIR)
+    except Exception:
+        pass
+PHOTO_DIR = PACK_DIR if os.path.isdir(PACK_DIR) and os.listdir(PACK_DIR) else ASSET_DIR
+ASSET_PHOTOS = [os.path.join(PHOTO_DIR, f) for f in sorted(os.listdir(PHOTO_DIR)) if f.lower().endswith((".jpg", ".jpeg", ".png", ".webp"))] if os.path.isdir(PHOTO_DIR) else []
 
 st.markdown("""
 <style>
