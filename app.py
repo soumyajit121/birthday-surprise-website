@@ -16,8 +16,9 @@ if os.path.isfile(PACK_PATH):
             pack.extractall(PACK_DIR)
     except Exception:
         pass
-PHOTO_DIR = PACK_DIR if os.path.isdir(PACK_DIR) and os.listdir(PACK_DIR) else ASSET_DIR
-ASSET_PHOTOS = [os.path.join(PHOTO_DIR, f) for f in sorted(os.listdir(PHOTO_DIR)) if f.lower().endswith((".jpg", ".jpeg", ".png", ".webp"))] if os.path.isdir(PHOTO_DIR) else []
+LOCAL_PHOTOS = [os.path.join(ASSET_DIR, f) for f in sorted(os.listdir(ASSET_DIR)) if f.lower().endswith((".jpg", ".jpeg", ".png", ".webp"))] if os.path.isdir(ASSET_DIR) else []
+PHOTO_DIR = ASSET_DIR if LOCAL_PHOTOS else (PACK_DIR if os.path.isdir(PACK_DIR) and os.listdir(PACK_DIR) else ASSET_DIR)
+ASSET_PHOTOS = LOCAL_PHOTOS or ([os.path.join(PHOTO_DIR, f) for f in sorted(os.listdir(PHOTO_DIR)) if f.lower().endswith((".jpg", ".jpeg", ".png", ".webp"))] if os.path.isdir(PHOTO_DIR) else [])
 
 st.markdown("""
 <style>
