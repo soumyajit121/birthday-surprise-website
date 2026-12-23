@@ -32,6 +32,8 @@ div[data-testid="stTabs"] button{color:#f8dce8}
 </style>
 """,unsafe_allow_html=True)
 
+st.markdown("""<div style="padding:12px 18px;margin:8px 0 20px;border:1px solid #ff9bc866;border-radius:14px;background:linear-gradient(90deg,#8f285c,#33204f);text-align:center;color:#ffeaf4;font-weight:700;letter-spacing:.12em">✨ REEL-INSPIRED BIRTHDAY SURPRISE · UPDATED VERSION ✨</div>""",unsafe_allow_html=True)
+
 with st.sidebar:
     st.markdown("## ✨ Personalize the surprise")
     name=st.text_input("Birthday person's name","Someone Wonderful")
@@ -41,6 +43,16 @@ with st.sidebar:
     st.markdown("---")
     st.caption(f"{len(PHOTOS)} supplied photo memories are included.")
     show_gallery=st.checkbox("Show the full photo gallery",True)
+    uploaded_photos=st.file_uploader("Upload birthday photos for this session",type=["jpg","jpeg","png","webp"],accept_multiple_files=True)
+
+
+if uploaded_photos:
+    PHOTOS=[]
+    for index, uploaded in enumerate(uploaded_photos):
+        upload_path=os.path.join(tempfile.gettempdir(), f"birthday_photo_{index}_{uploaded.name}")
+        with open(upload_path,"wb") as output:
+            output.write(uploaded.getbuffer())
+        PHOTOS.append(upload_path)
 
 st.markdown(f"""
 <div class="hero">
