@@ -1,13 +1,13 @@
-import os, math, random, tempfile
-import streamlit as st
+import os, random, tempfile
+import imageio.v2 as imageio
 import numpy as np
-import cv2
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+import streamlit as st
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps
 
 st.set_page_config(page_title="A Birthday Made of Memories", page_icon="🎂", layout="wide")
-ROOT=os.path.dirname(__file__)
-PHOTO_DIR=os.path.join(ROOT,"assets")
-PHOTOS=[os.path.join(PHOTO_DIR,f) for f in sorted(os.listdir(PHOTO_DIR)) if f.lower().endswith((".jpg",".jpeg",".png",".webp"))]
+ROOT = os.path.dirname(__file__)
+ASSET_DIR = os.path.join(ROOT, "assets")
+ASSET_PHOTOS = [os.path.join(ASSET_DIR, f) for f in sorted(os.listdir(ASSET_DIR)) if f.lower().endswith((".jpg", ".jpeg", ".png", ".webp"))] if os.path.isdir(ASSET_DIR) else []
 
 st.markdown("""
 <style>
@@ -16,198 +16,173 @@ st.markdown("""
 .block-container{padding-top:1.2rem;max-width:1180px}
 h1,h2,h3{font-family:'Playfair Display',serif!important;color:#fff0f5}
 p,label{font-family:'DM Sans',sans-serif}
-.hero{position:relative;text-align:center;padding:4rem 1rem;border:1px solid #ffffff25;border-radius:28px;
-background:linear-gradient(135deg,#2b1732eF,#120e20ee);box-shadow:0 20px 80px #0008;margin-bottom:1.5rem;overflow:hidden}
+.hero{position:relative;text-align:center;padding:3.8rem 1rem;border:1px solid #ffffff25;border-radius:28px;background:linear-gradient(135deg,#2b1732ef,#120e20ee);box-shadow:0 20px 80px #0008;margin-bottom:1.5rem;overflow:hidden}
 .eyebrow{letter-spacing:.3em;text-transform:uppercase;color:#f6d78b;font-size:.72rem}
-.hero h1{font-size:clamp(2.7rem,7vw,5.7rem);line-height:1.05;margin:.7rem 0;
-background:linear-gradient(90deg,#fff,#ffd7e5,#f6d78b);-webkit-background-clip:text;color:transparent}
-.hero p{color:#ead7e4;max-width:680px;margin:auto}
-.spark{position:absolute;color:#f6d78b;animation:twinkle 2s infinite alternate}
+.hero h1{font-size:clamp(2.7rem,7vw,5.7rem);line-height:1.05;margin:.7rem 0;background:linear-gradient(90deg,#fff,#ffd7e5,#f6d78b);-webkit-background-clip:text;color:transparent}
+.hero p{color:#ead7e4;max-width:680px;margin:auto}.spark{position:absolute;color:#f6d78b;animation:twinkle 2s infinite alternate}
 @keyframes twinkle{to{opacity:.18;transform:scale(.65)}}
 .note{background:linear-gradient(135deg,#261b2c,#15101e);border:1px solid #ffffff25;border-radius:22px;padding:1.5rem;color:#f8e9f0}
 .section{color:#f6d78b;letter-spacing:.24em;text-transform:uppercase;font-size:.72rem}
 div[data-testid="stImage"] img{border-radius:17px;border:1px solid #ffffff22}
 .stButton>button,.stDownloadButton>button{border-radius:999px;border:1px solid #ffb6cb66;background:linear-gradient(90deg,#a63e70,#71458d);color:white;font-weight:600}
-div[data-testid="stTabs"] button{color:#f8dce8}
-</style>
-""",unsafe_allow_html=True)
-
-st.markdown("""<div style="padding:12px 18px;margin:8px 0 20px;border:1px solid #ff9bc866;border-radius:14px;background:linear-gradient(90deg,#8f285c,#33204f);text-align:center;color:#ffeaf4;font-weight:700;letter-spacing:.12em">✨ REEL-INSPIRED BIRTHDAY SURPRISE · UPDATED VERSION ✨</div>""",unsafe_allow_html=True)
+</style>""", unsafe_allow_html=True)
 
 with st.sidebar:
     st.markdown("## ✨ Personalize the surprise")
-    name=st.text_input("Birthday person's name","Someone Wonderful")
-    sender=st.text_input("From","With lots of love")
-    message=st.text_area("Birthday message","May your year be filled with laughter, unexpected magic, beautiful adventures, and all the happiness your heart can hold.",height=120)
-    birthday=st.text_input("Date / little subtitle","A day made just for you")
-    st.markdown("---")
-    st.caption(f"{len(PHOTOS)} supplied photo memories are included.")
-    show_gallery=st.checkbox("Show the full photo gallery",True)
-    uploaded_photos=st.file_uploader("Upload birthday photos for this session",type=["jpg","jpeg","png","webp"],accept_multiple_files=True)
+    name = st.text_input("Birthday person's name", "Someone Wonderful")
+    sender = st.text_input("From", "With lots of love")
+    message = st.text_area("Birthday message", "May your year be filled with laughter, beautiful adventures, and all the happiness your heart can hold.", height=120)
+    date_line = st.text_input("Date / little subtitle", "A day made just for you")
+    show_gallery = st.checkbox("Show the photo gallery", True)
 
+st.markdown("""<div class="hero"><span class="spark" style="top:14%;left:12%;font-size:25px">✦</span><span class="spark" style="top:22%;right:13%;font-size:20px">✧</span><div class="eyebrow">A little celebration for</div><h1>Happy Birthday</h1><p>Memories, cinematic typography, glowing words and a little birthday magic.</p><div style="margin-top:1.5rem;color:#f6d78b;letter-spacing:.4em">✧ ✦ ✧</div></div>""", unsafe_allow_html=True)
+st.markdown("<div style='text-align:center;color:#f6d78b;letter-spacing:.2em;text-transform:uppercase;font-size:.75rem'>{}</div><h2 style='text-align:center;font-size:2.7rem'>{}</h2>".format(date_line, name), unsafe_allow_html=True)
+st.markdown("<div class='note' style='text-align:center;font-size:1.08rem;line-height:1.8'>“{}”<br><span style='color:#f6d78b;font-size:.9rem'>— {}</span></div>".format(message, sender), unsafe_allow_html=True)
 
-if uploaded_photos:
-    PHOTOS=[]
-    for index, uploaded in enumerate(uploaded_photos):
-        upload_path=os.path.join(tempfile.gettempdir(), f"birthday_photo_{index}_{uploaded.name}")
-        with open(upload_path,"wb") as output:
-            output.write(uploaded.getbuffer())
-        PHOTOS.append(upload_path)
-
-st.markdown(f"""
-<div class="hero">
- <span class="spark" style="top:14%;left:12%;font-size:25px">✦</span>
- <span class="spark" style="top:22%;right:13%;font-size:20px">✧</span>
- <span class="spark" style="bottom:17%;left:20%">✦</span>
- <div class="eyebrow">{birthday}</div>
- <h1>Happy Birthday</h1>
- <p>A little universe made of memories, wishes, and beautiful surprises.</p>
- <div style="margin-top:1.5rem;color:#f6d78b;letter-spacing:.4em">✧ ✦ ✧</div>
-</div>
-""",unsafe_allow_html=True)
-st.markdown(f"<div style='text-align:center;color:#f6d78b;letter-spacing:.2em;text-transform:uppercase;font-size:.75rem'>Today is all about</div><h2 style='text-align:center;font-size:2.7rem'>{name}</h2>",unsafe_allow_html=True)
-st.markdown(f"<div class='note' style='text-align:center;font-size:1.12rem;line-height:1.8'>“{message}”<br><span style='color:#f6d78b;font-size:.9rem'>— {sender}</span></div>",unsafe_allow_html=True)
-
-st.markdown("")
-c1,c2,c3=st.columns(3)
-with c1:
-    surprise=st.button("🎁 Open your surprise",use_container_width=True)
-with c2:
-    letter=st.button("💌 Read a little letter",use_container_width=True)
-with c3:
-    celebrate=st.button("🎉 Let it sparkle",use_container_width=True)
+c1, c2, c3 = st.columns(3)
+with c1: surprise = st.button("🎁 Open your surprise", use_container_width=True)
+with c2: letter = st.button("💌 Read a little letter", use_container_width=True)
+with c3: celebrate = st.button("🎉 Let it sparkle", use_container_width=True)
 if surprise:
-    st.markdown("<div class='note' style='text-align:center'><div style='font-size:3rem'>🎂 ✨ 🎈</div><h2>Your wish is special!</h2><p>May the coming year surprise you with wonderful people, happy accidents, brave new beginnings and countless reasons to smile.</p>💖 🌷 💖</div>",unsafe_allow_html=True)
+    st.markdown("<div class='note' style='text-align:center'><div style='font-size:3rem'>🎂 ✨ 🎈</div><h2>Your wish is special!</h2><p>May this year bring new adventures, kind people and countless reasons to smile.</p>💖 🌷 💖</div>", unsafe_allow_html=True)
 if letter:
-    st.markdown(f"<div class='note'><div class='eyebrow'>A note just for you</div><h2>Dear {name},</h2><p style='line-height:1.9'>Some people make ordinary moments feel special just by being themselves. I hope you keep finding reasons to laugh, places that feel like home, and dreams that make you excited for tomorrow. May this new chapter be gentle, bright and full of magic.</p><p style='color:#f6d78b'>Always cheering for you,<br>{sender} 💗</p></div>",unsafe_allow_html=True)
+    st.markdown("<div class='note'><div class='eyebrow'>A note just for you</div><h2>Dear {},</h2><p style='line-height:1.9'>Some people make ordinary moments feel special just by being themselves. May this new chapter be gentle, bright and full of magic.</p><p style='color:#f6d78b'>Always cheering for you,<br>{} 💗</p></div>".format(name, sender), unsafe_allow_html=True)
 if celebrate:
-    st.balloons()
-    st.snow()
+    st.balloons(); st.snow()
 
 st.markdown("---")
-st.markdown("<div class='section'>01 / The memory lane</div><h2 style='font-size:2.5rem'>A gallery of little moments 📸</h2><p style='color:#cbbbc9'>Ten photographs, one lovely story. Tap through and revisit every frame.</p>",unsafe_allow_html=True)
-if show_gallery and PHOTOS:
-    captions=["A moment worth keeping ✨","A little sparkle in the everyday 💜","The magic is in the details 🌷","A frame full of grace 💫","A smile that brightens the room ☀️","Beautiful memories, beautifully kept 💖","A moment to revisit 🌼","Main-character energy 🎬","A day wrapped in color 🎨","And the story keeps going..."]
-    for start in range(0,len(PHOTOS),2):
-        cols=st.columns(2,gap="large")
-        for j,col in enumerate(cols):
-            i=start+j
-            if i<len(PHOTOS):
+st.markdown("<div class='section'>01 / The memory lane</div><h2 style='font-size:2.5rem'>A gallery of little moments 📸</h2>", unsafe_allow_html=True)
+st.caption("{} photo(s) are already in the repository. Upload photos below to use them in the gallery and reel.".format(len(ASSET_PHOTOS)))
+uploads = st.file_uploader("Upload birthday photos (select one or more)", type=["jpg", "jpeg", "png", "webp"], accept_multiple_files=True)
+photos = []
+if uploads:
+    for u in uploads:
+        try: photos.append((u.name, Image.open(u).convert("RGB")))
+        except Exception: st.warning("Could not open {}. Please use JPG or PNG.".format(u.name))
+else:
+    for p in ASSET_PHOTOS:
+        try: photos.append((os.path.basename(p), Image.open(p).convert("RGB")))
+        except Exception: pass
+if show_gallery and photos:
+    for start in range(0, len(photos), 2):
+        cols = st.columns(2, gap="large")
+        for j, col in enumerate(cols):
+            idx = start + j
+            if idx < len(photos):
                 with col:
-                    st.image(PHOTOS[i],use_container_width=True)
-                    st.markdown(f"<p style='text-align:center;color:#f6d78b'>{captions[i%len(captions)]}</p>",unsafe_allow_html=True)
+                    st.image(photos[idx][1], use_container_width=True)
+                    st.caption("Memory {} · {}".format(idx + 1, photos[idx][0]))
 
 st.markdown("---")
-st.markdown("<div class='section'>02 / The reel-inspired surprise</div><h2 style='font-size:2.5rem'>A portrait made of a thousand wishes</h2><p style='color:#cbbbc9'>Inspired by your reference reel: the portrait is rebuilt from tiny repeated words, then animated with a monochrome typewriter texture, glowing pink highlights, scanlines, flicker and cinematic glitch cuts.</p>",unsafe_allow_html=True)
-if PHOTOS:
-    colA,colB=st.columns([1,1])
-    with colA:
-        selected=st.selectbox("Choose a photo for the animated portrait",range(len(PHOTOS)),format_func=lambda i:f"Memory {i+1}")
-        phrase=st.text_input("Words forming the portrait","HAPPY BIRTHDAY • KEEP SHINING • YOU ARE MAGIC")
-        subline=st.text_input("Main glowing message","HAPPY BIRTHDAY")
-        seconds=st.slider("Animation length",4,12,7)
-        fps=st.select_slider("Animation smoothness",[8,10,12,15],value=12)
-        density=st.slider("Text detail",35,100,75)
-        make=st.button("✨ Create my cinematic portrait reel",type="primary",use_container_width=True)
-    with colB:
-        st.markdown("<div class='note'><b>What the reel will look like</b><ul><li>Black-and-white portrait built from repeated text</li><li>Small words form the face and hair</li><li>Pink/red glowing highlight sweep</li><li>Flickering scanlines and horizontal glitch shifts</li><li>Large birthday message reveal at the end</li></ul><span style='color:#f6d78b'>Your original photographs remain unchanged in the gallery.</span></div>",unsafe_allow_html=True)
+st.markdown("<div class='section'>02 / The reel recreation</div><h2 style='font-size:2.5rem'>Your portrait, rebuilt from moving words</h2>", unsafe_allow_html=True)
+st.markdown("This recreates the reference reel's visual language: oversized opening typography, dense text rows forming your portrait, a monochrome reveal, pink light sweeps, scanlines, horizontal glitches and a final title reveal.")
 
-    def getfont(size):
-        candidates=["/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf","/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"]
-        for fp in candidates:
-            if os.path.exists(fp):
-                return ImageFont.truetype(fp,size)
+if not photos:
+    st.warning("The repository's assets folder is empty. Upload at least one photo above; the reel controls will appear here automatically.")
+else:
+    left, right = st.columns([1, 1], gap="large")
+    with left:
+        pick = st.selectbox("Choose the portrait photo", range(len(photos)), format_func=lambda i: "Memory {} — {}".format(i + 1, photos[i][0]))
+        words = st.text_input("Words repeated across the portrait", "HAPPY BIRTHDAY • KEEP SHINING • YOU ARE MAGIC")
+        headline = st.text_input("Large title revealed in the reel", "HAPPY BIRTHDAY " + name.upper())
+        duration = st.slider("Reel duration (seconds)", 5, 15, 9)
+        fps = st.select_slider("Frame rate", options=[8, 10, 12, 15], value=12)
+        render = st.button("🎬 Create the reel-style birthday video", type="primary", use_container_width=True)
+    with right:
+        st.markdown("<div class='note'><b>Effects in the video</b><ul><li>Large white and pink opening words</li><li>Portrait built from a dense text mosaic</li><li>Monochrome face reveal and animated light sweep</li><li>Glitch cuts and horizontal scanlines</li><li>Glowing birthday headline at the end</li></ul></div>", unsafe_allow_html=True)
+
+    def font(size, bold=False):
+        names = ["DejaVuSans-Bold.ttf", "LiberationSans-Bold.ttf"] if bold else ["DejaVuSansMono.ttf", "LiberationMono-Regular.ttf"]
+        dirs = ["/usr/share/fonts/truetype/dejavu/", "/usr/share/fonts/truetype/liberation2/"]
+        for directory in dirs:
+            for filename in names:
+                path = os.path.join(directory, filename)
+                if os.path.exists(path):
+                    try: return ImageFont.truetype(path, size)
+                    except OSError: pass
         return ImageFont.load_default()
 
-    def text_portrait(src, words, headline, t, intensity=75, width=480, height=854):
-        im=src.convert("RGB")
-        im.thumbnail((width,height))
-        canvas=Image.new("RGB",(width,height),(5,5,9))
-        bg=Image.new("RGB",(width,height),(5,5,9))
-        x=(width-im.width)//2; y=(height-im.height)//2
-        bg.paste(im,(x,y))
-        gray=np.asarray(bg.convert("L")).astype(np.float32)
-        cell_w=7; cell_h=11
-        chars=" .,:;i1tfLCG08@"
-        tokens=(words.strip() or "HAPPY BIRTHDAY").replace("\n"," ").split()
-        if not tokens: tokens=["HAPPY","BIRTHDAY"]
-        d=ImageDraw.Draw(canvas)
-        font=getfont(8)
-        cols=width//cell_w
-        rows=height//cell_h
-        for ry in range(rows):
-            y0=ry*cell_h
-            for cx in range(cols):
-                x0=cx*cell_w
-                lum=float(gray[min(height-1,y0+cell_h//2),min(width-1,x0+cell_w//2)])
-                ci=int(np.clip(lum/255*(len(chars)-1),0,len(chars)-1))
-                token=tokens[(cx+ry*3)%len(tokens)]
-                ch=chars[ci]
-                txt=token[:2] if ci>7 and (cx+ry)%5==0 else ch
-                alpha=int(np.clip((lum/255)*intensity*2.5,18,220))
-                tint=(255,210,225) if lum>175 else (205,195,205)
-                d.text((x0,y0),txt,font=font,fill=(*tint,alpha))
-        canvas=canvas.convert("RGBA")
-        glow=Image.new("RGBA",(width,height),(0,0,0,0))
-        gd=ImageDraw.Draw(glow)
-        band=int(height*(.25+.48*((t/max(.1,7))%1)))
-        gd.rectangle((0,band-32,width,band+32),fill=(255,35,105,32))
-        glow=glow.filter(ImageFilter.GaussianBlur(20))
-        canvas=Image.alpha_composite(canvas,glow)
-        lines=Image.new("RGBA",(width,height),(0,0,0,0)); ld=ImageDraw.Draw(lines)
-        for yy in range(0,height,4):
-            ld.line((0,yy,width,yy),fill=(0,0,0,55),width=1)
-        canvas=Image.alpha_composite(canvas,lines)
-        if int(t*7)%4==1:
-            arr=np.asarray(canvas).copy()
-            rng=random.Random(int(t*1000)+8)
-            for _ in range(3):
-                yy=rng.randrange(0,height-8); shift=rng.randrange(-18,19)
-                arr[yy:yy+5]=np.roll(arr[yy:yy+5],shift,axis=1)
-            canvas=Image.fromarray(arr)
-        reveal=max(0,min(1,(t/max(.1,7)-.58)/.22))
-        if reveal>0:
-            overlay=Image.new("RGBA",(width,height),(0,0,0,0))
-            od=ImageDraw.Draw(overlay)
-            f=getfont(28)
-            title=(headline or "HAPPY BIRTHDAY").upper()
-            while od.textbbox((0,0),title,font=f)[2]>width-28 and f.size>12:
-                f=getfont(f.size-2)
-            box=od.textbbox((0,0),title,font=f)
-            tw=box[2]-box[0]
-            xx=(width-tw)//2; yy=int(height*.78)
-            od.text((xx+2,yy+2),title,font=f,fill=(255,30,110,int(160*reveal)),stroke_width=2,stroke_fill=(255,40,120,int(120*reveal)))
-            od.text((xx,yy),title,font=f,fill=(255,225,238,int(255*reveal)))
-            canvas=Image.alpha_composite(canvas,overlay)
-        return canvas.convert("RGB")
+    def text_mosaic(source, phrase, w=360, h=640):
+        fitted = ImageOps.fit(source.convert("RGB"), (w, h), method=Image.Resampling.LANCZOS, centering=(0.5, 0.42))
+        gray = np.asarray(ImageOps.autocontrast(fitted.convert("L")))
+        canvas = Image.new("RGB", (w, h), (4, 4, 8))
+        draw = ImageDraw.Draw(canvas); f = font(8)
+        tokens = [x for x in (phrase or "HAPPY BIRTHDAY").replace("•", " ").split() if x] or ["HAPPY", "BIRTHDAY"]
+        cw, ch = 7, 9
+        for row in range(h // ch):
+            for col in range(w // cw):
+                lum = int(gray[row * ch + ch // 2, col * cw + cw // 2])
+                token = tokens[(col + row * 2) % len(tokens)]
+                letter = token[(col + row) % len(token)]
+                if lum < 45: color = (66, 58, 70)
+                elif lum < 100: color = (128, 105, 128)
+                elif lum < 160: color = (200, 170, 190)
+                elif lum < 215: color = (244, 207, 225)
+                else: color = (255, 245, 250)
+                mark = token[:2] if (row + col) % 7 == 0 else ("·" if (row + col) % 3 == 0 else letter)
+                draw.text((col * cw, row * ch), mark, font=f, fill=color)
+        return canvas.filter(ImageFilter.GaussianBlur(0.12))
 
-    if make:
-        source=Image.open(PHOTOS[selected]).convert("RGB")
-        W,H=480,854
-        tmp=tempfile.NamedTemporaryFile(delete=False,suffix=".mp4"); tmp.close()
-        writer=cv2.VideoWriter(tmp.name,cv2.VideoWriter_fourcc(*"mp4v"),fps,(W,H))
-        total=seconds*fps
-        progress=st.progress(0)
-        for frame_no in range(total):
-            t=frame_no/fps
-            fr=text_portrait(source,phrase,subline,t,density,W,H)
-            writer.write(cv2.cvtColor(np.asarray(fr),cv2.COLOR_RGB2BGR))
-            if frame_no%max(1,total//30)==0:
-                progress.progress(min(1,(frame_no+1)/total))
-        writer.release()
-        with open(tmp.name,"rb") as f:
-            video_bytes=f.read()
-        os.unlink(tmp.name)
-        st.success("Your reel-inspired birthday portrait is ready!")
-        st.video(video_bytes)
-        st.download_button("⬇️ Download the birthday portrait reel (MP4)",video_bytes,file_name="birthday_portrait_reel.mp4",mime="video/mp4",use_container_width=True)
+    def render_frame(base, t, seconds, title):
+        w, h = base.size
+        frame = base.copy()
+        intro = max(0.0, 1.0 - t / 1.7)
+        if intro > 0:
+            frame = Image.blend(frame, Image.new("RGB", (w, h), (0, 0, 0)), 0.48 * intro)
+            layer = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(layer)
+            f = font(38, True); parts = (title or "HAPPY BIRTHDAY").upper().split()
+            lines = [" ".join(parts[:2]), " ".join(parts[2:])]
+            y = int(h * 0.34)
+            for line in lines:
+                if line:
+                    while d.textbbox((0, 0), line, font=f)[2] > w - 22 and f.size > 18: f = font(f.size - 2, True)
+                    box = d.textbbox((0, 0), line, font=f); x = (w - (box[2] - box[0])) // 2
+                    d.text((x + 2, y + 3), line, font=f, fill=(255, 30, 115, int(200 * intro)))
+                    d.text((x, y), line, font=f, fill=(255, 239, 247, int(255 * intro))); y += 51
+            frame = Image.alpha_composite(frame.convert("RGBA"), layer).convert("RGB")
+        sweep_y = int((0.15 + 0.72 * ((t / max(seconds, 0.1)) % 1.0)) * h)
+        glow = Image.new("RGBA", (w, h), (0, 0, 0, 0)); gd = ImageDraw.Draw(glow)
+        gd.rectangle((0, sweep_y - 23, w, sweep_y + 23), fill=(255, 30, 105, 58))
+        frame = Image.alpha_composite(frame.convert("RGBA"), glow.filter(ImageFilter.GaussianBlur(16))).convert("RGB")
+        lines = Image.new("RGBA", (w, h), (0, 0, 0, 0)); ld = ImageDraw.Draw(lines)
+        for y in range(0, h, 4): ld.line((0, y, w, y), fill=(0, 0, 0, 48), width=1)
+        arr = np.asarray(Image.alpha_composite(frame.convert("RGBA"), lines).convert("RGB")).copy()
+        if int(t * 8) % 3 == 1:
+            rng = random.Random(int(t * 1000) + 19)
+            for _ in range(4):
+                y = rng.randrange(0, h - 6); arr[y:y+5] = np.roll(arr[y:y+5], rng.randrange(-22, 23), axis=1)
+        frame = Image.fromarray(arr)
+        reveal = max(0.0, min(1.0, (t / max(seconds, 0.1) - 0.72) / 0.16))
+        if reveal:
+            layer = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(layer)
+            f = font(25, True); text = (title or "HAPPY BIRTHDAY").upper()
+            while d.textbbox((0, 0), text, font=f)[2] > w - 20 and f.size > 12: f = font(f.size - 1, True)
+            box = d.textbbox((0, 0), text, font=f); x = (w - (box[2] - box[0])) // 2; y = int(h * 0.82)
+            d.text((x + 2, y + 2), text, font=f, fill=(255, 24, 112, int(190 * reveal)))
+            d.text((x, y), text, font=f, fill=(255, 235, 245, int(255 * reveal)))
+            frame = Image.alpha_composite(frame.convert("RGBA"), layer).convert("RGB")
+        return np.asarray(frame)
 
-st.markdown("""
-<div class="hero" style="padding:2.8rem 1rem;margin-top:2rem">
- <div class="eyebrow">One last wish</div>
- <h1 style="font-size:clamp(2rem,5vw,3.5rem)">The best is yet to come.</h1>
- <p>May your next chapter be brighter, kinder, and more magical than the last.</p>
- <div style="font-size:1.8rem;margin-top:1rem">✦ 🎂 ✦</div>
-</div>
-""",unsafe_allow_html=True)
-st.caption("A birthday page made with photographs, words, and a little bit of magic.")
+    if render:
+        base = text_mosaic(photos[pick][1], words)
+        st.image(base, caption="Portrait preview — your photo reconstructed from tiny text", width=250)
+        bar = st.progress(0, text="Rendering the animated portrait…")
+        out = tempfile.NamedTemporaryFile(delete=False, suffix=".mp4").name
+        try:
+            with imageio.get_writer(out, fps=fps, codec="libx264", quality=8, pixelformat="yuv420p", macro_block_size=None) as writer:
+                count = duration * fps
+                for i in range(count):
+                    writer.append_data(render_frame(base, i / fps, duration, headline))
+                    if i % max(1, count // 35) == 0: bar.progress(min(1.0, (i + 1) / count), text="Rendering… {}%".format(int((i + 1) / count * 100)))
+            with open(out, "rb") as f: video = f.read()
+            bar.empty(); st.success("Your vertical reel-style birthday video is ready!")
+            st.video(video)
+            st.download_button("⬇️ Download birthday reel (MP4)", video, file_name="birthday_reel.mp4", mime="video/mp4", use_container_width=True)
+        except Exception as exc:
+            st.error("Video rendering failed: {}".format(exc))
+        finally:
+            try: os.remove(out)
+            except OSError: pass
+
+st.markdown("""<div class="hero" style="padding:2.8rem 1rem;margin-top:2rem"><div class="eyebrow">One last wish</div><h1 style="font-size:clamp(2rem,5vw,3.5rem)">The best is yet to come.</h1><p>May your next chapter be brighter, kinder and more magical than the last.</p><div style="font-size:1.8rem;margin-top:1rem">✦ 🎂 ✦</div></div>""", unsafe_allow_html=True)
+st.caption("A birthday page made with photographs, words and a little bit of magic.")
