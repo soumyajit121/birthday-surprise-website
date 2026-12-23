@@ -1,0 +1,28 @@
+function activateScene(n){if(n===activeScene)return;activeScene=n;scenes.forEach((s,i)=>s.classList.toggle('active',i===n));$('wordWall').classList.toggle('show',[1,2,4].includes(n));$('wordRain').style.opacity=[1,2,3].includes(n)?'.85':'0';$('counter').textContent=beats[n].label+' · '+String(n+1).padStart(2,'0')+'/06';if(n===2&&photos.length)makeMosaic(Math.floor(Math.random()*photos.length));if(n===3&&photos.length)setPhoto(0);if(n===4)document.querySelectorAll('.mini-card').forEach((el,i)=>setTimeout(()=>el.classList.add('show'),i*110));if(n===5)throwConfetti(170)}
+
+// 8) Glitch tears / 9) white flash / 10) floating hearts / 11) confetti bursts.
+function glitch(){const g=$('glitchLine'),f=$('flash');g.classList.remove('hit');f.classList.remove('hit');void g.offsetWidth;g.classList.add('hit');if(Math.random()>.55){void f.offsetWidth;f.classList.add('hit')}}
+function heart(){const e=document.createElement('span');e.className='heart';e.textContent=['✦','♡','✧','♥'][Math.floor(Math.random()*4)];e.style.left=Math.random()*100+'%';e.style.setProperty('--dur',(7+Math.random()*6)+'s');e.style.setProperty('--dx',(-70+Math.random()*140)+'px');$('app').appendChild(e);setTimeout(()=>e.remove(),14000)}
+function throwConfetti(n=100){const colors=['#ff72aa','#f5d69e','#ffffff','#c7a2ff','#ffb7cf'];for(let i=0;i<n;i++){const e=document.createElement('i');e.className='confetti';e.style.left=Math.random()*100+'%';e.style.setProperty('--c',colors[i%colors.length]);e.style.setProperty('--t',(3+Math.random()*4)+'s');e.style.setProperty('--r',Math.random()*360+'deg');e.style.setProperty('--drift',(-130+Math.random()*260)+'px');$('app').appendChild(e);setTimeout(()=>e.remove(),7500)}}
+setInterval(()=>{if(Math.random()>.15)heart()},850);setInterval(()=>{if(Math.random()>.5)glitch()},4300);
+
+// 12) Gentle synthesized chime, opt-in because browsers block unsolicited audio.
+function chime(){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();const now=audioCtx.currentTime;[523.25,659.25,783.99].forEach((freq,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=freq;o.connect(g);g.connect(audioCtx.destination);g.gain.setValueAtTime(.0001,now+i*.12);g.gain.exponentialRampToValueAtTime(.035,now+i*.12+.03);g.gain.exponentialRampToValueAtTime(.0001,now+i*.12+.7);o.start(now+i*.12);o.stop(now+i*.12+.75)})}catch(e){}}
+$('soundBtn').addEventListener('click',()=>{soundEnabled=!soundEnabled;$('soundBtn').textContent=soundEnabled?'SOUND ON ♫':'SOUND OFF ♫';if(soundEnabled)chime()});
+$('burstBtn').addEventListener('click',()=>{throwConfetti(220);for(let i=0;i<12;i++)setTimeout(heart,i*80);glitch();if(soundEnabled)chime()});
+
+// 13) Pointer parallax / 14) 3D constellation card tilt.
+$('app').addEventListener('pointermove',e=>{const x=(e.clientX/W-.5),y=(e.clientY/H-.5);$('ambient').style.transform='translate3d('+(-x*18)+'px,'+(-y*18)+'px,0) scale(1.04)';document.querySelectorAll('.mini-card.show').forEach((c,i)=>{c.style.translate=(x*(i%2?7:-7))+'px '+(y*7)+'px'})});
+
+// 15) Main showreel loop, 16) photo swaps, 17) progress, 18) end replay.
+function tick(now){if(!startedAt)startedAt=now;const elapsed=now-startedAt;const pct=Math.min(100,elapsed/DURATION*100);$('progress').style.width=pct+'%';drawStars(now);let beat=0;for(let i=0;i<beats.length;i++)if(elapsed>=beats[i].at)beat=i;activateScene(beat);
+if(beat===3){const idx=Math.min(photos.length-1,Math.floor((elapsed-20000)/1250));if(idx>=0&&idx!==photoIndex)setPhoto(idx)}
+if(beat===5&&elapsed>DURATION){cancelAnimationFrame(raf);$('progress').style.width='100%';return}
+raf=requestAnimationFrame(tick)}
+function play(){cancelAnimationFrame(raf);startedAt=0;activeScene=-1;photoIndex=-1;document.querySelectorAll('.mini-card').forEach(c=>c.classList.remove('show'));scenes.forEach(s=>s.classList.remove('active'));$('loader').classList.remove('off');setTimeout(()=>$('loader').classList.add('off'),1250);setTimeout(()=>{raf=requestAnimationFrame(tick)},1050);}
+$('replayBtn').addEventListener('click',play);
+setTimeout(()=>play(),1250);
+</script>
+</div>
+</body>
+</html>
