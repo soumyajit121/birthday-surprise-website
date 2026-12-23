@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07060c">
+<title>A Little Universe for You</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Mono:wght@300;400;500&family=Manrope:wght@300;400;500;600;700;800&display=swap');
+:root{--ink:#07060c;--paper:#fff6f5;--rose:#ff5a9d;--pink:#ffb4d2;--gold:#f3d49b;--muted:#b7a9b9;--ui:rgba(255,255,255,.12)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--ink);color:var(--paper);font-family:Manrope,system-ui,sans-serif}
+body{position:relative;isolation:isolate}.app{position:relative;width:100vw;height:100vh;min-height:620px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#20101e 0%,#0c0812 45%,#05050a 100%)}
+/* 01. Layered atmospheric background + 02. slow parallax */
+.ambient{position:absolute;inset:-8%;z-index:0;background:radial-gradient(circle at 18% 24%,#6e234033 0 8%,transparent 31%),radial-gradient(circle at 82% 76%,#4f2a6a33 0 8%,transparent 32%),radial-gradient(circle at 50% 50%,#251526 0,transparent 65%);animation:ambientDrift 18s ease-in-out infinite alternate;will-change:transform}
+@keyframes ambientDrift{to{transform:translate3d(2.5%,-2%,0) scale(1.08)}}
+/* 03. star dust 04. floating glints 05. film grain 06. scanlines */
+#particles{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.grain{position:absolute;inset:-50%;z-index:18;pointer-events:none;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.27'/%3E%3C/svg%3E");animation:grain .19s steps(2) infinite}
+@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-2%,1%)}50%{transform:translate(1%,-2%)}75%{transform:translate(2%,2%)}100%{transform:translate(-1%,-1%)}}
+.scanlines{position:absolute;inset:0;z-index:17;pointer-events:none;opacity:.18;background:repeating-linear-gradient(to bottom,transparent 0 3px,rgba(0,0,0,.36) 4px)}
+.vignette{position:absolute;inset:0;z-index:16;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.55) 100%)}
+/* 07. cinematic letterbox 08. moving light leaks 09. rose flash */
+.letterbox:before,.letterbox:after{content:"";position:absolute;left:0;right:0;height:clamp(18px,4vh,42px);background:#030207;z-index:30;pointer-events:none}.letterbox:before{top:0}.letterbox:after{bottom:0}
+.light-leak{position:absolute;inset:-30%;z-index:1;pointer-events:none;background:linear-gradient(110deg,transparent 32%,rgba(255,54,135,.0) 42%,rgba(255,115,164,.12) 50%,transparent 62%);transform:translateX(-60%) rotate(8deg);animation:leak 9s ease-in-out infinite}
+@keyframes leak{0%,40%{transform:translateX(-70%) rotate(8deg);opacity:0}55%{opacity:1}100%{transform:translateX(70%) rotate(8deg);opacity:0}}
+.flash{position:absolute;inset:0;background:#fff0f5;opacity:0;z-index:25;pointer-events:none}.flash.hit{animation:flash .32s ease-out}@keyframes flash{0%{opacity:.5}100%{opacity:0}}
+/* Top UI */
+.topline{position:absolute;top:clamp(24px,5vh,54px);left:clamp(20px,5vw,76px);right:clamp(20px,5vw,76px);z-index:40;display:flex;align-items:center;justify-content:space-between;color:#d8cbd8;font:10px 'DM Mono',monospace;letter-spacing:.2em;text-transform:uppercase;opacity:.8}
+.mark{display:flex;align-items:center;gap:10px}.mark i{display:block;width:7px;height:7px;border-radius:50%;background:var(--rose);box-shadow:0 0 12px var(--rose);animation:pulse 1.8s infinite}.top-actions{display:flex;gap:10px}.tiny{border:1px solid #ffffff28;background:#08060b77;color:#fff;padding:9px 12px;border-radius:999px;font:10px 'DM Mono',monospace;letter-spacing:.08em;cursor:pointer;backdrop-filter:blur(12px)}.tiny:hover{border-color:#ff8ab7;color:#ffd4e5}
+/* 10. progress timeline */
+.progress-shell{position:absolute;left:clamp(20px,5vw,76px);right:clamp(20px,5vw,76px);bottom:clamp(24px,5vh,50px);height:2px;background:#ffffff25;z-index:45}.progress{height:100%;width:0;background:linear-gradient(90deg,#f3d49b,#ff5a9d,#fff);box-shadow:0 0 14px #ff5a9d;transition:width .08s linear}
+/* Scene stage */
+.scene{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:clamp(44px,8vh,90px) 5vw;opacity:0;visibility:hidden;transition:opacity 1.2s ease,visibility 1.2s;overflow:hidden}.scene.active{opacity:1;visibility:visible}
+.scene-content{position:relative;width:min(1100px,100%);text-align:center;z-index:4}.eyebrow{color:var(--gold);font:10px 'DM Mono',monospace;letter-spacing:.38em;text-transform:uppercase}.serif{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500}.display{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;letter-spacing:-.055em;line-height:.82;font-size:clamp(64px,13vw,190px);text-transform:uppercase;text-wrap:balance}.display .outline{color:transparent;-webkit-text-stroke:1px #fff8}.pink{color:var(--pink);text-shadow:0 0 34px #ff5a9d66}.gold{color:var(--gold)}.micro{font:10px 'DM Mono',monospace;letter-spacing:.22em;color:#c8b6c8;text-transform:uppercase}.subcopy{font-size:clamp(12px,1.25vw,16px);line-height:1.9;color:#cdbdce;letter-spacing:.035em}
+/* 11. kinetic text / 12. letter cascade / 13. RGB aberration */
+.kinetic{animation:kineticIn 1.35s cubic-bezier(.16,1,.3,1) both}.kinetic.delay{animation-delay:.3s}@keyframes kineticIn{0%{opacity:0;filter:blur(18px);transform:translateY(50px) scale(.92);letter-spacing:.18em}100%{opacity:1;filter:blur(0);transform:translateY(0) scale(1);letter-spacing:-.055em}}
+.rgb{position:relative;text-shadow:-2px 0 #ff2b82,2px 0 #77e5ff;animation:rgbJitter 4.2s steps(1) infinite}@keyframes rgbJitter{0%,92%,100%{text-shadow:-1px 0 #ff2b82,1px 0 #77e5ff}93%{text-shadow:-5px 0 #ff2b82,5px 0 #77e5ff;transform:translateX(2px)}95%{text-shadow:3px 0 #ff2b82,-3px 0 #77e5ff;transform:translateX(-2px)}}
